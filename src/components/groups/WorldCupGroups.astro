@@ -1,0 +1,14 @@
+---
+import GroupCard from "./GroupCard.astro";
+import { worldCupGroups } from "../../data/worldcup-groups";
+---
+
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8 mt-10">
+
+  {
+    worldCupGroups.map((group) => (
+      <GroupCard group={group} />
+    ))
+  }
+
+</div>

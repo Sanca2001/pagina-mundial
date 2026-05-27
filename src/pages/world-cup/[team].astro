@@ -1,0 +1,586 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import "../../styles/global.css";
+import Navegacion from "../../components/Navegacion.astro";
+import { teams } from "../../data/teams";
+import { flags } from "../../components/flags";
+import { matchesData } from "../../data/matches";
+
+
+export async function getStaticPaths() {
+  return Object.keys(teams).map((teamKey) => ({
+    params: { team: teamKey },
+  }));
+}
+
+
+
+const { team } = Astro.params;
+const selectedTeam = teams[team as keyof typeof teams] as any;
+const FlagComponent = flags[selectedTeam.flagKey as keyof typeof flags];
+
+const countryMatches = matchesData.filter(
+  (match) =>
+    match.team1.name === selectedTeam.name ||
+    match.team2.name === selectedTeam.name
+);
+
+const positionOrder: Record<string, number> = { POR: 1, DEF: 2, MED: 3, DEL: 4 };
+const positionLabel: Record<string, string> = {
+  POR: "Portero",
+  DEF: "Defensa",
+  MED: "Mediocampista",
+  DEL: "Delantero",
+};
+const positionColor: Record<string, string> = {
+  POR: "bg-amber-100 text-amber-700 border-amber-200",
+  DEF: "bg-blue-100 text-blue-700 border-blue-200",
+  MED: "bg-emerald-100 text-emerald-700 border-emerald-200",
+  DEL: "bg-rose-100 text-rose-700 border-rose-200",
+};
+const positionDot: Record<string, string> = {
+  POR: "bg-amber-400",
+  DEF: "bg-blue-400",
+  MED: "bg-emerald-400",
+  DEL: "bg-rose-400",
+};
+
+const sortedSquad = [...selectedTeam.squad].sort(
+  (a, b) => (positionOrder[a.position] ?? 9) - (positionOrder[b.position] ?? 9)
+);
+---
+
+<Layout title={`${selectedTeam.name} - Squad Mundial 2026`}>
+  <main class="w-full mx-auto  md:font-sans">
+    <div class="max-w-[1700px] w-full mx-auto px-4 md:px-6 py-6 font-sans">
+          <Navegacion />
+    </div>
+
+    <div class="banner-equipo relative h-[400px] flex items-center justify-center bg-cover bg-center bg-no-repeat"
+      style="background-image: url('https://images.unsplash.com/photo-1549923015-badf41b04831?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzb2NjZXIlMjBzdGFkaXVtJTIwY3Jvd2R8ZW58MXx8fHwxNzYwMzk2MTMzfDA&ixlib=rb-4.1.0&q=80&w=1080');"
+    >
+      
+      {/* Overlay oscuro */}
+      <div class="absolute inset-0 bg-black/50"></div>
+
+      {/* Contenido */}
+      <div class="relative z-10 flex flex-col items-center p-5 gap-5">
+        <p class="text-lime-400 text-xs font-bold tracking-[0.3em] uppercase mb-1">
+          FIFA World Cup 2026™ · Grupo {selectedTeam.group}
+        </p>
+
+        {FlagComponent ? (
+          <FlagComponent />
+        ) : (
+          <span class="text-7xl md:text-8xl leading-none select-none">
+            {selectedTeam.flag}
+          </span>
+        )}
+
+        <h1 class="text-5xl md:text-5xl leading-none text-white">
+          {selectedTeam.name}
+        </h1>
+      </div>
+    </div>
+
+    <div class="p-5">
+      <div class="flex flex-wrap gap-3 justify-center items-center">
+        <div class="bg-[#062B68] backdrop-blur border border-white/10 rounded-2xl px-5 py-3 text-center">
+          <p class="text-2xl font-black text-lime-400">{sortedSquad.length}</p>
+          <p class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Jugadores</p>
+        </div>
+        <div class="bg-[#062B68] backdrop-blur border border-white/10 rounded-2xl px-5 py-3 text-center">
+          <p class="text-2xl font-black text-lime-400">{selectedTeam.fifaRank ?? "—"}</p>
+          <p class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Ranking FIFA</p>
+        </div>
+        <div class="bg-[#062B68] backdrop-blur border border-white/10 rounded-2xl px-5 py-3 text-center">
+          <p class="text-2xl font-black text-lime-400">
+            {sortedSquad.reduce((s, p) => s + (p.goals ?? 0), 0)}
+          </p>
+          <p class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Goles totales</p>
+        </div>
+        <div class="bg-[#062B68] backdrop-blur border border-white/10 rounded-2xl px-5 py-3 text-center">
+          <p class="text-2xl font-black text-lime-400">
+          {Math.round(sortedSquad.reduce((s, p) => s + (p.age ?? 0), 0) / sortedSquad.length)}
+          </p>
+          <p class="text-[10px] uppercase tracking-widest text-white/60 mt-0.5">Edad media</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="max-w-[1700px] w-full mx-auto px-4 md:px-6 py-6 font-sans">
+
+      <!-- Tabs -->
+      <div class="bg-gray-200 rounded-full p-1 flex w-fit mx-auto gap-1 shadow-sm">
+        <button
+          class="tab-btn active px-12 py-2 rounded-full text-sm font-semibold transition-all duration-300 bg-white shadow"
+          data-tab="matches"
+        >
+          Partidos
+        </button>
+
+        <button
+          class="tab-btn px-12 py-2 rounded-full text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-white/60"
+          data-tab="squad"
+        >
+          Equipo
+        </button>
+
+        <!-- <button
+          class="tab-btn px-12 py-2 rounded-full text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-white/60"
+          data-tab="news"
+        >
+          News
+        </button> -->
+
+        <!-- <button
+          class="tab-btn px-12 py-2 rounded-full text-sm font-semibold transition-all duration-300 text-gray-600 hover:bg-white/60"
+          data-tab="standings"
+        >
+          Standings
+        </button> -->
+
+      </div>
+
+      <!-- Content -->
+      <div class="mt-10 p-2 shadow-sm">
+
+        <div class="tab-content" id="matches">
+          
+         <div class="space-y-6">
+            {
+              countryMatches.map((match) => (
+                <div class="w-full">
+
+                  {/* FECHA */}
+                  <div class="flex justify-center mb-3">
+                    <div class="bg-lime-400 text-[#062B68] text-xs sm:text-sm font-bold px-4 py-2 rounded-full shadow-md w-fit text-center">
+                      {match.dateStr} · {match.times.col_per}
+                    </div>
+                  </div>
+
+                  {/* CARD PARTIDO */}
+                  <div class="bg-[#062B68] rounded-3xl p-4 sm:p-6 shadow-lg">
+
+                    {/* MOBILE */}
+                    <div class="flex flex-col gap-6 md:hidden">
+
+                      {/* TEAM 1 */}
+                      <a href={`/world-cup/${match.team1.slug}`}  class="flex items-center justify-between gap-4">
+
+                        <div class="flex items-center gap-3 min-w-0">
+                          <div class="shrink-0">
+                            {
+                              flags[match.team1.flag as keyof typeof flags]
+                                ? (() => {
+                                    const FlagComponent =
+                                      flags[match.team1.flag as keyof typeof flags];
+                                    return <FlagComponent />;
+                                  })()
+                                : match.team1.flag
+                            }
+                          </div>
+
+                          <p class="text-lg font-bold text-white truncate">
+                            {match.team1.name}
+                          </p>
+                        </div>
+
+                      </a>
+
+                      {/* VS */}
+                      <div class="flex justify-center">
+                        <div class="bg-lime-400 text-[#062B68] font-black px-5 py-2 rounded-full text-sm">
+                          VS
+                        </div>
+                      </div>
+
+                      {/* TEAM 2 */}
+                      <a  href={`/world-cup/${match.team2.slug}`} class="flex items-center justify-between gap-4">
+
+                        <div class="flex items-center gap-3 min-w-0">
+                          <div class="shrink-0">
+                            {
+                              flags[match.team2.flag as keyof typeof flags]
+                                ? (() => {
+                                    const FlagComponent =
+                                      flags[match.team2.flag as keyof typeof flags];
+                                    return <FlagComponent />;
+                                  })()
+                                : match.team2.flag
+                            }
+                          </div>
+
+                          <p class="text-lg font-bold text-white truncate">
+                            {match.team2.name}
+                          </p>
+                        </div>
+
+                      </a>
+
+                    </div>
+
+                    {/* DESKTOP */}
+                    <div class="hidden md:flex items-center justify-between gap-6">
+
+                      {/* EQUIPO 1 */}
+                      <a  href={`/world-cup/${match.team1.slug}`} class="flex-1 flex items-center justify-end gap-4 min-w-0">
+
+                        <p class="text-2xl font-bold text-white truncate text-right">
+                          {match.team1.name}
+                        </p>
+
+                        <div class="shrink-0">
+                          {
+                            flags[match.team1.flag as keyof typeof flags]
+                              ? (() => {
+                                  const FlagComponent =
+                                    flags[match.team1.flag as keyof typeof flags];
+                                  return <FlagComponent />;
+                                })()
+                              : match.team1.flag
+                          }
+                        </div>
+
+                      </a>
+
+                      {/* VS */}
+                      <div class="bg-lime-400 text-[#062B68] font-black px-6 py-3 rounded-full text-lg shrink-0">
+                        VS
+                      </div>
+
+                      {/* EQUIPO 2 */}
+                      <a href={`/world-cup/${match.team2.slug}`}  class="flex-1 flex items-center gap-4 min-w-0">
+
+                        <div class="shrink-0">
+                          {
+                            flags[match.team2.flag as keyof typeof flags]
+                              ? (() => {
+                                  const FlagComponent =
+                                    flags[match.team2.flag as keyof typeof flags];
+                                  return <FlagComponent />;
+                                })()
+                              : match.team2.flag
+                          }
+                        </div>
+
+                        <p class="text-2xl font-bold text-white truncate">
+                          {match.team2.name}
+                        </p>
+
+                      </a>
+
+                    </div>
+
+
+                  </div>
+
+                </div>
+              ))
+            }
+        </div>
+
+        </div>
+
+        <div class="tab-content hidden" id="squad">
+
+            <!-- CONTROLS -->
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 flex flex-col md:flex-row gap-4 items-center justify-between mb-6">
+              <!-- Search -->
+              <div class="relative w-full md:w-72">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                  </svg>
+                </span>
+                <input
+                  id="player-search"
+                  type="text"
+                  placeholder="Buscar jugador o club..."
+                  class="w-full bg-gray-50 border border-gray-200 rounded-2xl pl-10 pr-4 py-2.5 text-sm font-semibold text-slate-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-[#062B68]/30 focus:border-[#062B68] transition-all"
+                />
+              </div>
+
+              <!-- Position Filter Pills -->
+              <div class="flex gap-2 flex-wrap">
+                <button class="pos-filter-btn active-filter px-4 py-2 rounded-full text-xs font-black border transition-all duration-200" data-pos="ALL">
+                  Todos
+                </button>
+                {["POR", "DEF", "MED", "DEL"].map((pos) => (
+                  <button
+                    class={`pos-filter-btn px-4 py-2 rounded-full text-xs font-black border transition-all duration-200 ${positionColor[pos]}`}
+                    data-pos={pos}
+                  >
+                    {positionLabel[pos]}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <!-- TABLE HEADER -->
+            <div class="hidden md:grid grid-cols-[48px_1fr_120px_160px_80px_90px_90px_60px] gap-4 px-6 py-3 text-[11px] font-black text-gray-400 uppercase tracking-widest mb-1">
+              <span class="text-center">#</span>
+              <span>Jugador</span>
+              <span class="text-center">Posición</span>
+              <span>Club</span>
+              <span class="text-center">Edad</span>
+              <span class="text-center">Partidos</span>
+              <span class="text-center">Goles</span>
+              <span></span>
+            </div>
+
+            <!-- PLAYER ROWS -->
+            <div id="player-list" class="flex flex-col gap-2">
+              {sortedSquad.map((player, idx) => (
+                <div
+                  class="player-row group bg-white rounded-2xl border border-gray-100 shadow-sm hover:shadow-md hover:border-[#062B68]/20 transition-all duration-200 cursor-pointer"
+                  data-name={player.name.toLowerCase()}
+                  data-club={player.club.toLowerCase()}
+                  data-pos={player.position}
+                >
+                  <!-- Mobile layout -->
+                  <div class="md:hidden flex items-center gap-4 p-4">
+                    <!-- Rank circle -->
+                    <div class={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black shrink-0 ${idx < 3 ? "bg-[#062B68] text-white" : "bg-gray-100 text-gray-500"}`}>
+                      {idx + 1}
+                    </div>
+                    <!-- Number badge -->
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#062B68] to-[#0b3c8f] text-white flex items-center justify-center font-black text-sm shrink-0 shadow">
+                      {player.number}
+                    </div>
+                    <div class="flex-1 min-w-0">
+                      <p class="font-black text-slate-800 truncate">{player.name}</p>
+                      <p class="text-xs text-gray-400 font-medium truncate">{player.club}</p>
+                    </div>
+                    <span class={`text-[10px] font-black px-2.5 py-1 rounded-full border shrink-0 ${positionColor[player.position]}`}>
+                      {player.position}
+                    </span>
+                  </div>
+
+                  <!-- Desktop layout -->
+                  <div class="hidden md:grid grid-cols-[48px_1fr_120px_160px_80px_90px_90px_60px] gap-4 items-center px-6 py-4">
+                    <!-- Rank -->
+                    <div class={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-black mx-auto ${idx < 3 ? "bg-[#062B68] text-white shadow-md" : "bg-gray-100 text-gray-500"}`}>
+                      {idx + 1}
+                    </div>
+
+                    <!-- Player name + number -->
+                    <div class="flex items-center gap-3 min-w-0">
+                      <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#062B68] to-[#0b3c8f] text-white flex items-center justify-center font-black text-sm shrink-0 shadow group-hover:scale-105 transition-transform duration-200">
+                        {player.number}
+                      </div>
+                      <div class="min-w-0">
+                        <p class="font-black text-slate-800 truncate group-hover:text-[#062B68] transition-colors">{player.name}</p>
+                        <div class={`mt-0.5 inline-flex items-center gap-1`}>
+                          <span class={`w-1.5 h-1.5 rounded-full ${positionDot[player.position]}`}></span>
+                          <span class="text-[11px] text-gray-400 font-medium">{positionLabel[player.position]}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Position badge -->
+                    <div class="flex justify-center">
+                      <span class={`text-[11px] font-black px-3 py-1.5 rounded-full border ${positionColor[player.position]}`}>
+                        {player.position}
+                      </span>
+                    </div>
+
+                    <!-- Club -->
+                    <div class="flex items-center gap-2 min-w-0">
+                      <div class="w-7 h-7 rounded-lg bg-gray-100 flex items-center justify-center text-[10px] font-black text-gray-500 shrink-0">
+                        ⚽
+                      </div>
+                      <span class="text-sm font-semibold text-gray-600 truncate">{player.club}</span>
+                    </div>
+
+                    <!-- Age -->
+                    <div class="text-center">
+                      <span class="text-sm font-black text-slate-700">{player.age}</span>
+                      <span class="text-xs text-gray-400 ml-0.5">años</span>
+                    </div>
+
+                    <!-- Caps -->
+                    <div class="text-center">
+                      <span class={`text-sm font-black ${(player.caps ?? 0) > 50 ? "text-[#062B68]" : "text-slate-700"}`}>
+                        {player.caps ?? "—"}
+                      </span>
+                    </div>
+
+                    <!-- Goals -->
+                    <div class="text-center">
+                      {(player.goals ?? 0) > 0 ? (
+                        <span class="inline-flex items-center gap-1 bg-lime-50 border border-lime-200 text-lime-700 font-black text-xs px-2.5 py-1 rounded-full">
+                          ⚽ {player.goals}
+                        </span>
+                      ) : (
+                        <span class="text-gray-300 font-bold text-sm">—</span>
+                      )}
+                    </div>
+
+                    <!-- Arrow -->
+                    <div class="flex justify-center text-gray-200 group-hover:text-[#062B68] transition-colors">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <!-- Empty state -->
+            <div id="no-players" class="hidden text-center py-20 text-gray-400">
+              <div class="text-5xl mb-4">🔍</div>
+              <p class="font-black text-slate-700 text-lg">Sin resultados</p>
+              <p class="text-sm mt-1">Intenta con otro nombre o club</p>
+            </div>
+
+
+
+            <!-- Legend -->
+            <div class="mt-8 flex flex-wrap gap-4 justify-center pb-10">
+              {["POR", "DEF", "MED", "DEL"].map((pos) => (
+                <div class="flex items-center gap-2 text-xs text-gray-500 font-semibold">
+                  <span class={`w-2.5 h-2.5 rounded-full ${positionDot[pos]}`}></span>
+                  {positionLabel[pos]}
+                </div>
+              ))}
+            </div>
+
+        </div>
+
+        <div class="tab-content hidden" id="news">
+          <h2 class="text-2xl font-bold mb-2">News</h2>
+          <p class="text-gray-600">
+            Latest club news and updates.
+          </p>
+        </div>
+
+        <div class="tab-content hidden" id="standings">
+          <h2 class="text-2xl font-bold mb-2">Standings</h2>
+          <p class="text-gray-600">
+            League table and rankings.
+          </p>
+        </div>
+
+      </div>
+
+    </div>
+
+  <script>
+    const tabs = document.querySelectorAll(".tab-btn");
+    const contents = document.querySelectorAll(".tab-content");
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+
+        // remove active state
+        tabs.forEach((btn) => {
+          btn.classList.remove("bg-white", "shadow", "text-black");
+          btn.classList.add("text-gray-600");
+        });
+
+        // hide all content
+        contents.forEach((content) => {
+          content.classList.add("hidden");
+        });
+
+        // activate current tab
+        tab.classList.add("bg-white", "shadow", "text-black");
+        tab.classList.remove("text-gray-600");
+
+        // show current content
+        document.getElementById(tab.dataset.tab)
+          .classList.remove("hidden");
+      });
+    });
+  </script>
+
+
+
+
+
+
+
+
+
+  
+
+
+
+
+
+
+  </main>
+</Layout>
+
+<style>
+  .active-filter {
+    background-color: #062B68;
+    color: white;
+    border-color: #062B68;
+  }
+  .pos-filter-btn:not(.active-filter) {
+    background-color: white;
+    color: #6b7280;
+    border-color: #e5e7eb;
+  }
+  .pos-filter-btn:not(.active-filter):hover {
+    border-color: #062B68;
+    color: #062B68;
+  }
+  .player-row.hidden-row {
+    display: none;
+  }
+</style>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const searchInput = document.getElementById("player-search") as HTMLInputElement;
+    const filterBtns = document.querySelectorAll(".pos-filter-btn");
+    const rows = document.querySelectorAll(".player-row") as NodeListOf<HTMLElement>;
+    const noPlayers = document.getElementById("no-players");
+
+    let activePos = "ALL";
+    let searchQuery = "";
+
+    const applyFilters = () => {
+      let visible = 0;
+      rows.forEach((row) => {
+        const name = row.dataset.name ?? "";
+        const club = row.dataset.club ?? "";
+        const pos = row.dataset.pos ?? "";
+
+        const matchesSearch = searchQuery === "" || name.includes(searchQuery) || club.includes(searchQuery);
+        const matchesPos = activePos === "ALL" || pos === activePos;
+
+        if (matchesSearch && matchesPos) {
+          row.classList.remove("hidden-row");
+          visible++;
+        } else {
+          row.classList.add("hidden-row");
+        }
+      });
+
+      if (noPlayers) {
+        noPlayers.classList.toggle("hidden", visible > 0);
+      }
+    };
+
+    searchInput?.addEventListener("input", (e) => {
+      searchQuery = (e.target as HTMLInputElement).value.toLowerCase().trim();
+      applyFilters();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activePos = (btn as HTMLElement).dataset.pos ?? "ALL";
+
+        filterBtns.forEach((b) => b.classList.remove("active-filter"));
+        btn.classList.add("active-filter");
+
+        applyFilters();
+      });
+    });
+  });
+</script>

@@ -1,0 +1,22 @@
+---
+import Layout from "../layouts/Layout.astro";
+import squadsData from "../data/squads.json";
+import "../styles/global.css";
+import WorldCupGroups from "../components/groups/WorldCupGroups.astro";
+import Navegacion from "../components/Navegacion.astro";
+import Banner from "../components/Banner.astro";
+---
+
+<Layout title="Convocados Mundial 2026">
+  <main class="max-w-[1700px] w-full mx-auto px-4 md:px-6 py-6">
+    <Navegacion />
+
+    <Banner />
+
+    <div class="mt-12 md:mt-16">
+      <WorldCupGroups />
+    </div>
+
+
+  </main>
+</Layout>

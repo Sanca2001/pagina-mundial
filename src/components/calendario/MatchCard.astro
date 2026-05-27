@@ -1,0 +1,105 @@
+---
+import { flags } from "../flags";
+
+interface Props {
+  match: {
+    id: string;
+    group: string;
+    fecha: number;
+    dateStr: string;
+    stadium: string;
+    team1: { name: string; code: string; flag: string; slug: string; placeholder?: string };
+    team2: { name: string; code: string; flag: string; slug: string; placeholder?: string };
+    times: {
+      arg: string;
+      col_per: string;
+      mex: string;
+      esp: string;
+      esp_next_day?: boolean;
+    };
+  };
+}
+
+const { match } = Astro.props;
+const { team1, team2, dateStr, stadium, times } = match;
+
+const Flag1 = flags[team1.flag];
+const Flag2 = flags[team2.flag];
+
+// Helper to determine next day label (e.g. "12/6" for "11 de junio 2026")
+const getNextDayLabel = (dateText: string) => {
+  if (dateText.includes("11 de junio")) return "(12/6)";
+  if (dateText.includes("12 de junio")) return "(13/6)";
+  if (dateText.includes("13 de junio")) return "(14/6)";
+  if (dateText.includes("14 de junio")) return "(15/6)";
+  if (dateText.includes("15 de junio")) return "(16/6)";
+  if (dateText.includes("16 de junio")) return "(17/6)";
+  if (dateText.includes("17 de junio")) return "(18/6)";
+  if (dateText.includes("18 de junio")) return "(19/6)";
+  if (dateText.includes("19 de junio")) return "(20/6)";
+  if (dateText.includes("20 de junio")) return "(21/6)";
+  if (dateText.includes("21 de junio")) return "(22/6)";
+  if (dateText.includes("22 de junio")) return "(23/6)";
+  if (dateText.includes("23 de junio")) return "(24/6)";
+  if (dateText.includes("24 de junio")) return "(25/6)";
+  if (dateText.includes("25 de junio")) return "(26/6)";
+  if (dateText.includes("26 de junio")) return "(27/6)";
+  if (dateText.includes("27 de junio")) return "(28/6)";
+  return "";
+};
+
+const nextDayStr = times.esp_next_day ? getNextDayLabel(dateStr) : "";
+---
+
+<div class="flex flex-col gap-4 py-4 w-full group/card transition-all duration-300">
+  <!-- Date -->
+  <div class="text-center font-extrabold text-slate-800 text-[15px] select-none">
+    {dateStr}
+  </div>
+
+  <!-- Confrontation: Flags & Names -->
+  <div class="flex items-center justify-between px-2 gap-4">
+    <!-- Team 1 -->
+    <div class="flex flex-col items-center flex-1 text-center">
+      <a href={`/world-cup/${team1.slug}`} class="group/flag flex flex-col items-center">
+        <div class="h-16 w-16 rounded-full overflow-hidden border border-gray-200 flex items-center justify-center bg-gray-50 shadow-sm group-hover/card:scale-105 group-hover/card:border-emerald-500 transition-all duration-300 shrink-0">
+          {Flag1 ? <Flag1 /> : <span class="text-2xl">🏳️</span>}
+        </div>
+        <div class="font-extrabold text-xs md:text-sm text-slate-800 tracking-wide uppercase mt-2.5 leading-tight group-hover/flag:text-[#2fa843] transition-colors duration-200">
+          {team1.placeholder || team1.name}
+        </div>
+      </a>
+    </div>
+
+    <!-- VS Divider -->
+    <div class="text-gray-400 font-bold text-[13px] shrink-0 select-none tracking-widest px-2">
+      VS
+    </div>
+
+    <!-- Team 2 -->
+    <div class="flex flex-col items-center flex-1 text-center">
+      <a href={`/world-cup/${team2.slug}`} class="group/flag flex flex-col items-center">
+        <div class="h-16 w-16 rounded-full overflow-hidden border border-gray-200 flex items-center justify-center bg-gray-50 shadow-sm group-hover/card:scale-105 group-hover/card:border-emerald-500 transition-all duration-300 shrink-0">
+          {Flag2 ? <Flag2 /> : <span class="text-2xl">🏳️</span>}
+        </div>
+        <div class="font-extrabold text-xs md:text-sm text-slate-800 tracking-wide uppercase mt-2.5 leading-tight group-hover/flag:text-[#2fa843] transition-colors duration-200">
+          {team2.placeholder || team2.name}
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <!-- Stadium -->
+  <div class="text-center text-[10px] font-bold text-gray-400 tracking-wider uppercase select-none px-2 mt-1">
+    {stadium}
+  </div>
+
+  <!-- Timezone Block -->
+  <div class="border-t border-gray-100 pt-3 flex flex-col items-center text-[11px] md:text-xs font-bold text-slate-500 gap-1.5 select-none text-center">
+    <div class="tracking-wide text-slate-700">{times.arg} ARG</div>
+    <div class="tracking-wide">{times.col_per} COL/PER - {times.mex} MÉX</div>
+    <div class="tracking-wide text-slate-600">
+      {times.esp_next_day ? `${times.esp} ${nextDayStr}` : times.esp} ESP
+    </div>
+  </div>
+</div>

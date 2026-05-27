@@ -1,0 +1,24 @@
+[
+  {
+    "id": "mexico",
+    "country": "México",
+    "flag": "🇲🇽",
+    "group": "Grupo A",
+    "players": [
+      { "name": "Guillermo Ochoa", "pos": "POR", "club": "AEL Limassol", "age": 40 },
+      { "name": "Edson Álvarez", "pos": "DEF", "club": "Fenerbahçe", "age": 28 },
+      { "name": "Alex Padilla", "pos": "POR", "club": "Athletic Club", "age": 22 }
+    ]
+  },
+  {
+    "id": "czech-republic",
+    "country": "República Checa",
+    "flag": "🇨🇿",
+    "group": "Grupo A",
+    "players": [
+      { "name": "Matěj Kovář", "pos": "POR", "club": "PSV Eindhoven", "age": 26 },
+      { "name": "Tomáš Souček", "pos": "MED", "club": "West Ham United", "age": 31 },
+      { "name": "Ladislav Krejčí", "pos": "DEF", "club": "Wolverhampton", "age": 27 }
+    ]
+  }
+]

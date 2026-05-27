@@ -1,0 +1,27 @@
+---
+import TeamRow from "./TeamRow.astro";
+
+const { group } = Astro.props;
+---
+
+<div class="flex-1 flex flex-col justify-center">
+
+  <!-- Group circle -->
+  <div class="flex justify-center mb-4">
+    <div
+      class="flex h-14 w-14 items-center justify-center rounded-full bg-[#062B68] text-white text-2xl font-black"
+    >
+      {group.group}
+    </div>
+  </div>
+
+  <!-- Teams -->
+  <div>
+    {
+      group.teams.map((team) => (
+        <TeamRow team={team} />
+      ))
+    }
+  </div>
+
+</div>
